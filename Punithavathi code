@@ -1,0 +1,71 @@
+import React, { useState, useEffect } from "react";
+
+function App() {
+  const [tasks, setTasks] = useState(() => {
+    // Load from localStorage if available
+    const saved = localStorage.getItem("tasks");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [input, setInput] = useState("");
+
+  // Persist to localStorage
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }, [tasks]);
+
+  const addTask = () => {
+    if (input.trim() === "") return;
+    setTasks([...tasks, { id: Date.now(), text: input, completed: false }]);
+    setInput("");
+  };
+
+  const toggleTask = (id) => {
+    setTasks(
+      tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      )
+    );
+  };
+
+  const deleteTask = (id) => {
+    setTasks(tasks.filter((task) => task.id !== id));
+  };
+
+  return (
+    <div className="p-6 max-w-md mx-auto">
+      <h1 className="text-2xl font-bold mb-4">To-Do App</h1>
+      <div className="flex gap-2 mb-4">
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Add a new task"
+          className="border p-2 flex-1 rounded"
+        />
+        <button onClick={addTask} className="bg-blue-500 text-white px-4 py-2 rounded">
+          Add
+        </button>
+      </div>
+      <ul>
+        {tasks.map((task) => (
+          <li
+            key={task.id}
+            className="flex justify-between items-center mb-2 p-2 border rounded"
+          >
+            <span
+              onClick={() => toggleTask(task.id)}
+              className={`cursor-pointer ${task.completed ? "line-through text-gray-500" : ""}`}
+            >
+              {task.text}
+            </span>
+            <button
+              onClick={() => deleteTask(task.id)}
+              className="text-red-500 font-bold"
+            >
+              ✕
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
